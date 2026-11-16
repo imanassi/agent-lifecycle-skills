@@ -1,37 +1,59 @@
 <!--
-Append this to the target project's AGENTS.md (sync.sh does it for you).
-It is the fallback that makes /spec and /wrap work in agents with no custom-command
-support — Gemini CLI, Aider, Windsurf, Copilot, and whatever ships next month.
-Delete this comment block if you paste it by hand.
+Optionally merge the relevant sections into the consuming project's AGENTS.md.
+Resolve the actual APM-installed skill paths for your harness, fill in project
+settings, and preserve any existing instructions. APM does not append this file.
+Delete this comment block if you paste it.
 -->
 
 ## Specs and session wraps
 
-This convention is [agent-lifecycle-skills](https://github.com/imanassi/agent-lifecycle-skills).
+This convention comes from
+[agent-lifecycle-skills](https://github.com/imanassi/agent-lifecycle-skills).
 
 This repository keeps two kinds of agent-written documents.
 
 **Specs** live in `docs/specs/`. They fix the intent, shape, and acceptance criteria of a
 piece of work before it is built, and they are revised in place as understanding changes.
-When the user invokes `/spec` or `$spec`, or asks for a spec: read
-`.agents/skills/spec/SKILL.md` and follow it. That procedure ends by writing the spec and
+When the user invokes `/spec` or `$spec`, or asks for a spec: locate the installed
+`spec` skill's `SKILL.md` and follow it. That procedure ends by writing the spec and
 stopping — do not begin implementing unless the user explicitly says to.
 
 **Session wraps** live in `docs/sessions/`. They record what actually happened in one
 working session — intent, decisions, changes, verification — and are never edited after the
-fact. When the user invokes `/wrap` or `$wrap`, or asks to wrap up the session: read
-`.agents/skills/wrap/SKILL.md` and follow it.
+fact. When the user invokes `/wrap` or `$wrap`, or asks to wrap up the session: locate
+the installed `wrap` skill's `SKILL.md` and follow it.
+
+With APM 0.35.0, Copilot, Codex, and Cursor use `.agents/skills/`; Claude uses
+`.claude/skills/`. If a requested skill is not installed, report that rather than
+inventing its procedure. Missing project format guides and templates fall back to
+the resources bundled with the installed skill; existing project formats win.
+
+With bundled defaults, ordinary specs target at most 600 body words (excluding frontmatter
+and the frozen Brief), and wraps 300 (excluding frontmatter). Shorter is welcome; exceed
+the targets when necessary for contracts, risks, or verification. Keep required headings
+and safeguards, state each fact once, and reference acceptance IDs and shared checks.
+This does not shorten the interview or remove the human verification checkpoint.
 
 Do not write either document unless the user asks for one.
 
 ### Implementation and verification
 
-When asked for TDD or implementing a spec that requires this workflow, read
-`.agents/skills/tdd/SKILL.md`. Choose proportionate checks: tests first for new regression
+When asked for TDD or implementing a spec that requires this workflow, read the
+installed `tdd` skill's `SKILL.md`, or the resolved fallback path recorded in the
+spec handoff when only `spec` is installed. Choose proportionate checks: tests first for new regression
 tests, existing validators or representative runs for configuration, and rendered inspection
 for presentation artifacts. Present scenarios, expected outcomes, methods, and baseline results
 or planned checks, then wait for human approval before implementation. An implementation
 request alone does not waive review. Use `/tdd` or `$tdd` to invoke this workflow directly.
+
+### Code review
+
+When explicitly asked to review code, a PR, or a diff, or when invoked with
+`/review` or `$review`, locate the installed `review` skill's `SKILL.md` and
+follow it. Report if it is not installed rather than inventing its procedure.
+Review is read-only by default: it does not authorize edits, refactoring, commits,
+remote publication of findings, or PR approval/merge. Fixing findings requires
+a separate request. Do not run review as an automatic implementation gate.
 
 ### Team ticketing
 

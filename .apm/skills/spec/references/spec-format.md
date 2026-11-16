@@ -1,6 +1,6 @@
 # Specs
 
-This folder holds **specs**: short documents that fix the intent, the shape, and the
+`docs/specs/` holds **specs**: short documents that fix the intent, the shape, and the
 acceptance criteria of a piece of work *before* it is built.
 
 Specs are the mutable half of a pair. `docs/sessions/` is append-only history — what
@@ -8,9 +8,11 @@ happened, dated, never edited. A spec is a living document: you approve it, you 
 building, you learn the third decision was wrong, you revise it. Keeping the two in
 separate folders with different rules is deliberate. Do not merge them.
 
-**This file is the single source of truth for the spec format.** The `/spec` command runs
-the same procedure in every agent (`.agents/skills/spec/SKILL.md`), and that procedure
-reads this file.
+**This file defines the default spec format.** The `/spec` command runs the same procedure
+in every agent (the installed `spec` skill's `SKILL.md`), preferring the consuming project's
+`docs/specs/README.md` when customized and otherwise reading this bundled guide. To
+customize the format for a project, copy this file to `docs/specs/README.md` rather than
+editing the APM-managed skill directory.
 
 ---
 
@@ -20,9 +22,9 @@ At the start of a piece of work:
 
 | Agent | Command |
 | --- | --- |
-| Claude Code, Cursor | `/spec` |
+| Claude Code, GitHub Copilot, Cursor | `/spec` |
 | Codex CLI | `$spec` |
-| Anything else | "Read `docs/specs/README.md` and take me through writing a spec." |
+| Anything else | "Follow the installed `spec` skill's `SKILL.md` to write a spec." |
 
 **You say what you want first.** The command's opening move is to ask you for a *brief* — a
 few sentences, in your own words, on what you are trying to achieve and why. It is expected
@@ -67,7 +69,9 @@ If a spec is replaced rather than revised, set the old one's `status: superseded
 
 ## Format
 
-YAML frontmatter, then eleven fixed sections. Copy [`_TEMPLATE.md`](_TEMPLATE.md).
+YAML frontmatter, then eleven fixed sections. Copy the project's
+`docs/specs/_TEMPLATE.md` if present; otherwise use the bundled
+[spec template](../assets/spec.md).
 
 ### Frontmatter
 
@@ -135,13 +139,36 @@ Use stable acceptance IDs (AC-1, AC-2, …), preserve them across revisions, and
 removed IDs. Link criteria to ticket requirements and verification scenarios. In `## Approach`,
 explain current and proposed behavior with a concrete example and the main components.
 
-Every new spec's `## How to verify` must direct the implementing session to
-`.agents/skills/tdd/SKILL.md`: choose proportionate checks, show scenarios, expected outcomes,
+Every new spec's `## How to verify` must direct the implementing session to the
+installed `tdd` skill, or the fallback bundled with `spec` if `tdd` is absent.
+Resolve its actual path and record it in the spec and handoff; do not assume a
+harness-specific location. Choose proportionate checks, show scenarios, expected outcomes,
 methods, and baseline results or planned checks, then wait for human approval before
 implementation. Use tests first for new regression tests; validators, representative runs,
 and inspection are normal alternatives where appropriate. Changed expectations return for
 review. Record explicit waivers. Starting work does not itself
 waive the checkpoint. The fresh-session handoff repeats this instruction so it is easy to use.
+
+### Compact writing
+
+For ordinary work, aim for **at most 600 body words**, including the Jira summary but
+excluding frontmatter and the frozen Brief. This is a target, not a minimum or a hard cap.
+Use fewer words when sufficient; expand for necessary contracts, rollout risks, decisions,
+acceptance cases, or verification detail. Never trim the frozen Brief or drop a requirement,
+uncertainty, or check to meet the target. Project-owned formats take precedence.
+
+- Give each technical fact one home. Problem adds evidence rather than retelling the Brief;
+  Approach explains decisions; Contracts records exact changes; acceptance IDs carry outcomes.
+- Prefer one sentence or a few short bullets per section. Use `None.` when applicable, not a
+  paragraph explaining absence. Keep every heading and preserve all frontmatter fields.
+- In How to verify, map IDs to checks without restating criteria. Define a shared check once;
+  reference it for every criterion it covers. Link the resolved TDD procedure and keep the
+  human checkpoint explicit instead of copying the procedure.
+- Keep exact contract values, failure cases, prerequisites, and observable expected results.
+  Link supporting detail only when accessible to the implementing session; do not move
+  essential requirements out of the spec merely to shorten it.
+- The Jira summary is the deliberate exception to repetition: it must stand alone for a
+  business reader. Keep it short. Remove template prompts and generic process prose.
 
 ### Body sections
 
@@ -183,7 +210,7 @@ What is wrong today and what it costs. Concrete, with evidence where evidence ex
 incident number, an error rate, a support volume, a benchmark. If the problem cannot be
 stated without hedging, the spec is premature.
 
-Do not describe the solution here.
+Usually one or two sentences. Do not describe the solution or retell the Brief here.
 
 #### `## Constraints`
 
@@ -196,14 +223,15 @@ usually a wish list.
 
 #### `## Approach`
 
-The chosen approach, in a few paragraphs, at the level of components and their
-responsibilities — not code. Then, for each significant fork:
+The chosen approach in one short paragraph, at the level of components and responsibilities,
+not code. Include one concrete current → proposed example. For each actual significant fork:
 
 ```markdown
 **Chose <X> over <Y>** because <reason>.
 ```
 
-Two or three of these. If there were no forks, the work probably does not need a spec.
+Record only forks that matter; do not invent alternatives or fill a quota. If there were no
+forks, the work probably does not need a spec.
 
 #### `## Contracts that change`
 
@@ -245,7 +273,7 @@ itself while it works**. The human reviews the expectations before implementatio
 agent executes the checks and reports the evidence.
 
 Choose the smallest check that provides credible evidence, following the selection guidance
-in `.agents/skills/tdd/SKILL.md`. Reuse existing checks; do not add test infrastructure solely
+in the resolved TDD procedure. Reuse existing checks; do not add test infrastructure solely
 for this workflow. One check can cover several criteria. Persistent tests need a future
 execution path; delivery-only verification need not become permanent test code.
 
@@ -255,6 +283,11 @@ Visual or manual checks are valid even when automation is possible; identify the
 (agent or human) and use a human for criteria requiring human judgment.
 
 Cover three things.
+
+Keep the result compact: one row or bullet per distinct check, with the acceptance IDs it
+covers, the command or inspection procedure, and expected evidence. Reference a shared check
+instead of repeating it. Include prerequisites and inspection details only where relevant;
+do not copy the explanatory guidance below into the spec.
 
 **The loop** — the commands or inspection steps relevant to the change, narrowest first.
 For automated behavior checks, for example:
@@ -303,8 +336,9 @@ interview did not settle something, it belongs here, not filled in.
 #### `## Jira summary`
 
 End the spec with a concise business-language summary ready to paste into a Jira description
-or comment. Aim for 100–200 words, shorter for small changes. Use plain paragraphs or simple
-bullets that make sense independently of the spec and conversation. Cover:
+or comment. Normally use three short sentences and at most 80 words; expand only to preserve
+material scope or uncertainty. Use plain paragraphs or simple bullets that make sense
+independently of the spec and conversation. Cover:
 
 - The current problem and who it affects, including business impact supported by the spec.
 - The proposed change and expected user or operational outcome.

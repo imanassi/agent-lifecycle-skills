@@ -3,6 +3,28 @@ name: spec
 description: Ask the user for a short brief in their own words, interview them in a few rounds, then write a spec — problem, constraints, approach, contracts, rollout, acceptance criteria, out of scope — into docs/specs/. Stops without implementing. Use ONLY when the user explicitly invokes /spec or $spec, or asks to write a spec. Never trigger this on your own.
 ---
 
+## Installed package resources
+
+Paths under `docs/` below refer to the working project's documents and outputs.
+For each format guide or template, prefer the project's file if it exists;
+otherwise read the matching bundled resource relative to this SKILL.md:
+
+- `docs/specs/README.md`: [spec format](references/spec-format.md)
+- `docs/specs/_TEMPLATE.md`: [spec template](assets/spec.md)
+
+Apply this fallback to references inside those documents too. Write new specs and
+wraps into the working project's `docs/`, never into this installed skill directory.
+Do not copy defaults into the project or overwrite customized formats automatically.
+
+Resolve the installed `tdd` skill's actual location when writing an implementation
+handoff. If it is not installed, use the bundled
+[tdd procedure](references/tdd.md) and put its resolved path in the handoff.
+Preserve the procedure's human review checkpoint.
+
+Read project verification commands and tracker settings from `AGENTS.md` when
+available. If absent, inspect project configuration and ask only for missing
+information needed by the task; do not invent settings.
+
 # Write a spec
 
 Take the user through defining a piece of work, then write it to `docs/specs/` and **stop**.
@@ -10,6 +32,10 @@ Take the user through defining a piece of work, then write it to `docs/specs/` a
 This procedure is agent-independent. Every agent runs these same steps.
 
 ## Step 1 — get the brief
+
+If the user names an existing spec to revise, read it first. Preserve its original
+`created` date and entire `## Brief` section. Treat the new request as revision context
+for the interview, not a replacement brief; do not polish or freeze the existing brief again.
 
 Start by asking what they are trying to achieve. If the invocation already carried
 substantial text — `/spec we keep losing captures when Adyen wobbles, want to retry safely` —
@@ -39,6 +65,7 @@ theirs. No solutions, no designs, no technology choices until the brief exists.
 
 ### Polish it, then get a yes
 
+This polish pass is for a new spec, not a revision of an existing frozen brief.
 Raw first thoughts are rarely what anyone wants committed to a repository. Before the brief
 goes into the spec, clean it up and show the result back. Do this whether they wrote it in one
 go or you drew it out of them; if it was drawn out, also mark it *(elicited in conversation)*.
@@ -91,15 +118,18 @@ ls -1 docs/specs/
 date +%Y-%m-%d
 ```
 
-Read `docs/specs/README.md` — the authoritative definition of the format, the frontmatter
-schema, the naming convention, and what belongs in each section. Read
-`docs/specs/_TEMPLATE.md` for the skeleton. Do not reproduce the format from memory.
+Read `docs/specs/README.md` (or the bundled fallback above when absent) — the authoritative
+definition of the format, the frontmatter schema, the naming convention, and what belongs in
+each section. Read `docs/specs/_TEMPLATE.md` (or the bundled template) for the skeleton. Do
+not reproduce the format from memory.
 Follow the format's "How to use specs and session history" guidance: select history by task
 relevance, inspect status and scope, and treat old commands and next steps as historical
 evidence. Do not load the most recent wraps merely because they are recent.
 
 If the subject clearly matches an existing spec in the listing, read it and ask whether the
-user wants to revise that one rather than create a second.
+user wants to revise that one rather than create a second, unless they already requested
+that revision. If revising, preserve the existing `created` date and `## Brief` verbatim.
+Any brief gathered in step 1 is revision context only, not a replacement for the original.
 
 Take a few minutes to understand the relevant part of the codebase before asking anything.
 Questions you could have answered by reading the code waste the user's attention, and the
@@ -111,8 +141,9 @@ Ask in **batched rounds** — three or four related questions at a time — not 
 Where your agent offers a structured multiple-choice question tool, use it; otherwise ask in
 prose, numbered, and tell the user they can answer briefly.
 
-**Anchor every question to the brief.** Ask about what it left out or left ambiguous, never
-about something it already settled — re-asking a question the brief answered is the clearest
+**Anchor every question to the brief and, for revisions, the requested changes.**
+Ask about what they left out or left ambiguous, never about something already settled —
+re-asking a question the user answered is the clearest
 signal you did not read it. A thin brief simply means round 1 is broader; say so rather than
 pretending it told you more than it did. Where you had to infer something the brief did not cover, say so
 explicitly rather than quietly assuming it.
@@ -152,12 +183,25 @@ Four rules govern the interview:
 ## Step 4 — write the file
 
 Filename `docs/specs/<slug>.md` per the naming rules — named by feature, never by date.
-Create `docs/specs/` if it does not exist. `status: draft`, `created` and `updated` both
-today.
+Create `docs/specs/` if it does not exist. `status: draft`.
 
-Every section from the format spec appears. `## Brief` holds the user's own words as a
-blockquote, unedited, exactly as frozen at the end of step 1. `## Out of scope` is the section agents most often skip and the one
+- For a new spec, set `created` and `updated` to today.
+- For a revision, edit the existing file rather than reinitializing it from the template.
+  Preserve `created` and the entire frozen `## Brief` section verbatim. Set `updated` to
+  today for a substantive revision; otherwise retain its existing value.
+
+Every section from the format spec appears. For a new spec, `## Brief` holds the user's own
+words as a blockquote, unedited, exactly as frozen at the end of step 1.
+`## Out of scope` is the section agents most often skip and the one
 that saves the most rework — do not omit it.
+
+Use the format's compact-writing guidance: aim for at most 600 words for ordinary work,
+excluding frontmatter and the frozen Brief, with no minimum. Keep every heading; use `None.`
+where applicable. State each technical fact once, refer to acceptance IDs instead of
+repeating criteria, and link the resolved TDD procedure rather than copying its steps.
+Keep the human approval checkpoint explicit. Expand only for necessary contracts, risks,
+decisions, or verification detail; never drop requirements or uncertainty to meet a target.
+Project-owned formats take precedence.
 
 Where the spec ends up contradicting the brief — the work turned out to be something other
 than what they first described — say so in `## Approach`. Do not silently rewrite the brief
@@ -166,7 +210,7 @@ to agree with the conclusion.
 Explain current and proposed behavior through one concrete example in `## Approach`, naming
 its main components. Give acceptance criteria stable IDs (AC-1, AC-2, …); preserve IDs on
 revision and never reuse removed IDs. Map them to ticket requirements where available.
-In `## How to verify`, use `.agents/skills/tdd/SKILL.md` to choose proportionate verification:
+In `## How to verify`, use the resolved TDD procedure to choose proportionate verification:
 regression tests for durable executable behavior, existing validators or representative runs
 for configuration, and rendered inspection for presentation artifacts. Keep human approval of
 scenarios and verification approach before implementation. Record explicit waivers; a request
@@ -183,9 +227,15 @@ code. A criterion with no credible verification belongs in Open questions or Out
 
 Finish the spec with `## Jira summary`, following the format definition. Derive it from the
 finished spec, not just the original brief. It must be ready to paste into a Jira description
-or comment and understandable without reading the technical sections. Repeat the same summary
-at the end of the final response. Generate the text even when no Jira ticket is linked;
+or comment and understandable without reading the technical sections; normally three short
+sentences, at most 80 words unless material scope or uncertainty needs more. Repeat the same
+summary at the end of the final response. Generate the text even when no Jira ticket is linked;
 do not post it without explicit authorization.
+
+Before saving, check the body word count with the exclusions above. Remove repeated rationale,
+generic workflow prose, and template instructions before cutting detail. Check that every
+acceptance criterion retains its ID and credible verification, and that all requirements,
+constraints, exclusions, rollout risks, and unresolved questions remain explicit.
 
 ## Step 5 — stop
 
@@ -205,13 +255,10 @@ Spec written: docs/specs/<slug>.md   (status: draft)
 Open questions left unresolved: <count, or none>
 
 To implement, open a fresh session and say:
-  Read docs/specs/<slug>.md and implement it using .agents/skills/tdd/SKILL.md.
-  Choose proportionate checks for its acceptance criteria. Use tests first for new
-  regression tests; use validators, representative runs, or inspection where appropriate.
-  Present scenarios, expected outcomes, methods, and baseline results or planned checks
-  for human review. Wait for explicit approval before implementation. Then implement
-  and verify. Return changed expectations for review. Run the checks
-  in "How to verify" and report gaps honestly. Ask before deviating from the spec.
+  Read docs/specs/<slug>.md and implement it using <resolved TDD procedure path>.
+  Follow "How to verify"; get explicit human approval of scenarios and checks before
+  implementation unless explicitly waived, and return changed expectations for review.
+  Report verification gaps and ask before deviating from the spec.
 
 Jira summary — ready to paste:
 

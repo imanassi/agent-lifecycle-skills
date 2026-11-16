@@ -11,6 +11,10 @@ superseded_by: null
 
 # <Title>
 
+<!-- Ordinary spec: aim for <=600 body words, excluding frontmatter and the frozen Brief.
+No minimum; expand for necessary detail, never drop requirements or evidence to fit.
+Keep all headings, use "None." where applicable, and remove these prompts before saving. -->
+
 ## Brief
 
 > <The human's own framing, captured before the interview. Allowed to be half-formed.
@@ -21,8 +25,8 @@ superseded_by: null
 
 ## Problem
 
-<What is wrong today and what it costs. Concrete, with evidence where evidence exists.
-Do not describe the solution here. Include clickable ticket source links when available.>
+<1–2 sentences: what is wrong and what it costs, with evidence and ticket source links
+where available. Do not repeat the Brief or describe the solution.>
 
 ## Constraints
 
@@ -30,9 +34,9 @@ Do not describe the solution here. Include clickable ticket source links when av
 
 ## Approach
 
-<Components and responsibilities, plus one concrete example of current → proposed behavior.>
+<One short paragraph: components and responsibilities, with a current → proposed example.>
 
-**Chose <X> over <Y>** because <reason>.
+<For each actual significant fork: "Chose X over Y because reason." No quota.>
 
 ## Contracts that change
 
@@ -54,22 +58,20 @@ rollback. One sentence if there are no rollout concerns.>
 
 ## How to verify
 
-Use `.agents/skills/tdd/SKILL.md`: choose proportionate checks and present scenarios, expected
-outcomes, methods, and baseline results or planned checks for human approval before
-implementation. Use tests first for new regression tests; use existing validators,
-representative runs, or inspection where appropriate. Implement and verify the approved
-scenarios. Changed expectations require renewed review. Record explicit waivers.
+Follow `<resolved TDD procedure path>` for proportionate verification. Get explicit human
+approval of scenarios and checks before implementation unless explicitly waived; return
+changed expectations for review.
 
-<Map acceptance IDs to scenarios and checks; one check may cover several IDs. State where
-persistent tests will run. Delivery-only checks need no permanent test code.>
+<Resolve the installed tdd skill or spec's bundled fallback. Do not copy its procedure here.
+One row per distinct check, narrowest first; cover every acceptance ID without restating it.>
 
-- `<narrowest command — the tight loop>` — <what it proves, how long it takes>.
-- `<remaining required checks — before declaring done>`.
+| AC IDs | Check / scenario | Expected evidence |
+| --- | --- | --- |
+| AC-1 | <command or inspection, including failure cases where relevant> | <observable result> |
 
-<Fixtures, stubs, or seed data the loop needs that do not exist yet.>
-
-<For inspection: artifact, scenario, expected result, reviewer (agent or human), and timing.
-Give each criterion a credible check or move it to Open questions or Out of scope.>
+<Only as needed: missing fixtures/stubs/data; future execution path for persistent tests;
+artifact, reviewer (agent or human), and timing for inspections. Reference standard project
+commands in AGENTS.md rather than copying them. Uncheckable criteria remain open or out of scope.>
 
 ## Out of scope
 
@@ -83,5 +85,6 @@ Give each criterion a credible check or move it to Open questions or Out of scop
 
 <Ready-to-paste business summary: current problem and affected people; proposed change and
 expected outcome; observable success; material scope limits, dependencies, or open decisions.
-Use plain language, normally 100–200 words or fewer. Describe planned work as proposed.
+Normally three short sentences, <=80 words; expand only for material scope or uncertainty.
+Use plain language and describe planned work as proposed.
 Preserve uncertainty; do not invent benefits or commitments. Omit code paths and test commands.>

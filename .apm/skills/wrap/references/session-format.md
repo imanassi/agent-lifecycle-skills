@@ -1,15 +1,17 @@
 # Session Wraps
 
-This folder holds **session wraps**: short, structured records of what happened during a
-working session with a coding agent (Claude Code, Codex, Cursor, …).
+`docs/sessions/` holds **session wraps**: short, structured records of what happened during
+a working session with a coding agent (Claude Code, GitHub Copilot, Codex, Cursor, …).
 
 A wrap captures what `git log` cannot — *why* we did it, *what we decided and rejected*,
 and *what the next person or agent needs to know*. The diff already shows what changed; a
 wrap explains the reasoning that produced it.
 
-**This file is the single source of truth for the wrap format.** The `/wrap` command runs
-the same procedure in every agent (`.agents/skills/wrap/SKILL.md`), and that procedure
-reads this file. Change the format here and every agent picks it up.
+**This file defines the default wrap format.** The `/wrap` command runs the same procedure
+in every agent (the installed `wrap` skill's `SKILL.md`), preferring the consuming project's
+`docs/sessions/README.md` when customized and otherwise reading this bundled guide. To
+customize the format for a project, copy this file to `docs/sessions/README.md` rather than
+editing the APM-managed skill directory.
 
 ---
 
@@ -19,9 +21,9 @@ At the end of a working session:
 
 | Agent | Command |
 | --- | --- |
-| Claude Code, Cursor | `/wrap` |
+| Claude Code, GitHub Copilot, Cursor | `/wrap` |
 | Codex CLI | `$wrap` |
-| Anything else | "Read `docs/sessions/README.md` and write a wrap for this session." |
+| Anything else | "Follow the installed `wrap` skill's `SKILL.md` to write a wrap for this session." |
 
 Optionally pass a topic: `/wrap payment retry backoff`.
 
@@ -79,7 +81,9 @@ Wraps are append-only history — that is what makes them trustworthy. Specs, in
 
 ## Format
 
-YAML frontmatter, then eight fixed sections. Copy [`_TEMPLATE.md`](_TEMPLATE.md).
+YAML frontmatter, then eight fixed sections. Copy the project's
+`docs/sessions/_TEMPLATE.md` if present; otherwise use the bundled
+[session template](../assets/session.md).
 
 ### Frontmatter
 
@@ -98,7 +102,7 @@ head_commit: e4f5a6b         # HEAD when the session ended, short sha
 build: passing               # passing | failing | not-run
 tickets: [PAY-412]           # issue keys, or []
 tags: [payments, resilience, spring-retry]
-files_changed: 7
+files_changed: 7             # nonnegative integer, or unknown
 ---
 ```
 
@@ -108,6 +112,14 @@ reinterpret it. Produce it with `date +%Y-%m-%dT%H:%M%z`.
 
 **`author`** is who ran the session, from `git config user.name`. With one person it is
 noise; with three it is the first thing you want to know from a listing of frontmatter.
+
+**`files_changed`** counts distinct files with surviving changes attributable to this
+session, before adding the wrap itself. Include committed, staged, unstaged, and
+untracked files created or modified by the session; count a rename once. Use the session-start commit
+and starting working-tree state, together with recorded edits, to exclude pre-existing
+or unrelated work. A clean working tree does not imply zero changes: the session may
+have committed them all. If the baseline or attribution is uncertain, use `unknown`
+and explain the limitation in `## Changes`; zero means no surviving session changes.
 
 **Controlled vocabulary for `agent`:** `claude-code`, `codex`, `cursor`, `copilot`,
 `gemini-cli`, `aider`, `windsurf`, `other`. Lowercase, hyphenated. Keeping it closed is
@@ -128,13 +140,31 @@ that built it → the diff.
 `abandoned` means the approach was tried and dropped — often the most valuable wraps in the
 folder, so write them.
 
+### Compact writing
+
+For an ordinary session, aim for **at most 300 body words**, excluding frontmatter.
+This is a target, not a minimum or a hard cap: expand for material decisions, deviations,
+risks, or verification evidence. Never omit an acceptance result, gap, or human review status
+to fit. Project-owned formats take precedence.
+
+- Record only the session's delta; link the spec instead of retelling its requirements.
+- Give each fact one home: rationale in Decisions, changed units in Changes, evidence in
+  Verification, unresolved issues in Open questions & risks. Use short references elsewhere.
+- Keep all headings and frontmatter. Use `None.` or `Not applicable.` rather than explaining
+  an empty section; remove template prompts. Do not fill decision or sentence quotas.
+- Define each verification command or inspection once; map every acceptance ID to its result
+  using that reference. Group IDs only when their scenario, evidence, and status are shared.
+- Keep the reading route to one line where possible. Historical context adds only observations
+  not already recorded above. A linked ticket's short, standalone update is the one deliberate
+  repetition for a different audience.
+
 ### Body sections
 
 All eight headings appear in every wrap, in this order, even when the answer is "None."
 
 #### `## Intent`
 
-Two to four sentences. What we set out to do and **why it came up now**. Include the user's
+One sentence, two if needed. What we set out to do and **why it came up now**. Include the user's
 own framing where it was specific, and the constraint that shaped the work — a deadline, a
 production incident, an API we do not control.
 
@@ -206,16 +236,18 @@ Unresolved things, in priority order. Each names what would resolve it.
 
 #### `## How to read this change`
 
-Give a short reading route for a human: entry point, execution path, key invariant, and the
-check that demonstrates the behavior. Use actual paths and symbol names; prefer commit links
+Give a short reading route for a human, usually one line: entry point, execution path, key
+invariant, and the check that demonstrates the behavior. Use actual paths and symbol names; prefer commit links
 when available for durable references. Explain one concrete example rather than restating
-the file list. For sessions without code changes, say not applicable.
+the file list; reference its Verification check rather than repeating the evidence.
+For sessions without code changes, say not applicable.
 
 #### `## Ticket update`
 
 For linked tickets, provide ready-to-paste text: delivered behavior, verification, remaining
-gaps, and available ticket/spec/PR/wrap links. Keep `tickets:` as issue keys. Do not invent
-URLs or imply local files are published. Note whether the update was posted or only drafted;
+gaps, and available ticket/spec/PR/wrap links, normally two or three short sentences.
+Keep `tickets:` as issue keys. Do not invent URLs or imply local files are published.
+Note whether the update was posted or only drafted;
 post only with explicit authorization. Ticket closure requires authorization too. If no
 ticket is linked, say so. Avoid copying the whole spec or wrap into the tracker.
 
@@ -244,8 +276,8 @@ Write nothing rather than filler. `None.` is an acceptable and honest answer.
    a bug.
 3. **Distinguish what the user decided from what you decided.** Where the user overruled or
    corrected you, record it — that is the highest-signal content in the file.
-4. **Roughly one page.** Past ~150 lines the session should have been two wraps, or you are
-   padding.
+4. **Compact, not incomplete.** Aim for at most 300 body words for ordinary sessions.
+   Remove repetition before evidence; do not split one session into artificial wraps to fit.
 5. **Write for a reader who was not there** and does not have the conversation.
 6. **Do not commit the wrap.** Write the file and stop. The human decides when it lands.
 

@@ -1,9 +1,19 @@
 ---
 name: tdd
-description: Implement a spec or agreed task with proportionate verification and human review of expectations. Use when asked for TDD or when implementing a spec that requires this workflow.
+description: Implement a spec or agreed task with proportionate verification and human review of expectations. Use when asked for TDD, /tdd, or $tdd, or when implementing a spec that requires this workflow.
 ---
 
 # Implement with human-reviewed verification
+
+## Bundled resources
+
+This is the standalone fallback when only `spec` is installed. Paths under `docs/`
+refer to the working project. Prefer its `docs/specs/README.md` and
+`docs/specs/_TEMPLATE.md`; otherwise use [spec format](spec-format.md) and
+[spec template](../assets/spec.md). Apply this fallback to references inside those
+documents too. Write outputs into the working project, never into the installed
+skill. Read verification commands and tracker settings from `AGENTS.md`; if
+missing, inspect project configuration and ask only for necessary missing details.
 
 ## Establish the contract
 

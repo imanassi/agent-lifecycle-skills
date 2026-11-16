@@ -1,0 +1,8 @@
+name: agent-lifecycle-skills
+version: 1.0.0
+description: Shape work with spec, implement with tdd, review changes, and preserve intent with wrap.
+author: imanassi
+license: MIT
+repository: https://github.com/imanassi/agent-lifecycle-skills
+includes: auto
+dependencies: {}

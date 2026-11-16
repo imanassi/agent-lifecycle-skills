@@ -1,5 +1,15 @@
 .DS_Store
 *.swp
+__pycache__/
+*.py[cod]
 
-# left behind by sync.sh when it keeps your edited version
-*.new
+# Dependency caches and generated distribution bundles, not authored primitives.
+/apm_modules/
+/build/
+/dist/
+
+# Local skill deployments. Author skills only under .apm/skills/.
+/.agents/skills/
+/.claude/skills/
+/.github/skills/
+/.cursor/skills/
