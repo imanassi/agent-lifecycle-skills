@@ -38,6 +38,27 @@ comma-separated list for several targets (for example, `copilot,codex`).
 Skills deploy directly and need no compilation step. See
 [Install in a consuming project](#install-in-a-consuming-project) for full details.
 
+## Automatic decision recording with Logiken
+
+The [Logiken instruction](.apm/instructions/logiken.instructions.md) applies
+across files when the project has the [Logiken MCP server](https://github.com/imanassi/logiken)
+connected. No slash command is needed. Agents compare viable options before
+acting, save trade-offs, and record who chose and why. You retain the choice
+unless you explicitly delegate it. Logiken review settings still apply.
+
+Install the package in the consuming project. Copilot reads the installed
+instruction directly. For Codex, compile it into `AGENTS.md` after installation
+or updates. For example, to try both hosts from a local checkout, run
+
+```bash
+apm install /absolute/path/to/agent-lifecycle-skills --target codex,copilot
+apm compile --target codex,copilot
+```
+
+Open a fresh session with Logiken connected. Try “Compare two ways to cache
+these results. You may choose the approach for this cache.” Check the map for
+the alternatives and the selection or pending proposal.
+
 ## Lifecycle skills
 
 | Skill | Purpose | Trigger |
@@ -68,6 +89,7 @@ per-skill manifests, and a custom build step are not needed.
 ```text
 apm.yml
 apm.lock.yaml
+.apm/instructions/logiken.instructions.md
 .apm/skills/
   spec/
     SKILL.md
@@ -194,6 +216,7 @@ Before publishing, run APM's native checks from this repository:
 
 ```bash
 apm lock
+apm compile --validate
 apm pack --dry-run --target copilot
 apm audit --file .apm/skills/spec/SKILL.md
 apm audit --file .apm/skills/tdd/SKILL.md
@@ -201,9 +224,9 @@ apm audit --file .apm/skills/review/SKILL.md
 apm audit --file .apm/skills/wrap/SKILL.md
 ```
 
-In APM 0.35.0, `apm compile --validate` requires instruction files and rejects
-this skill-only package. Do not add dummy instructions or a compilation step;
-skills deploy directly through `apm install`.
+Verify that a disposable install for Codex and Copilot delivers the Logiken
+instruction in `.github/instructions/` and that compilation includes it in
+`AGENTS.md`.
 
 Also install the checkout into a disposable project, both as a whole collection
 and with each `--skill` selection. Check that only the selected skills deploy
