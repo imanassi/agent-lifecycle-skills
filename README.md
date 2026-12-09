@@ -42,9 +42,12 @@ Skills deploy directly and need no compilation step. See
 
 The [Logiken instruction](.apm/instructions/logiken.instructions.md) applies
 across files when the project has the [Logiken MCP server](https://github.com/imanassi/logiken)
-connected. No slash command is needed. Agents compare viable options before
-acting, save trade-offs, and record who chose and why. You retain the choice
-unless you explicitly delegate it. Logiken review settings still apply.
+connected. No slash command is needed. Agents record every meaningful choice,
+including ones they would otherwise make silently, with the alternatives they
+considered and each one's pros and cons, before acting on it. They also record
+who chose and why. You retain the choice unless you explicitly delegate it.
+Approvals, held task starts and review settings stay with you on the Logiken
+map; an agent can only propose.
 
 Install the package in the consuming project. Copilot reads the installed
 instruction directly. For Codex, compile it into `AGENTS.md` after installation

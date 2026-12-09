@@ -1,63 +1,99 @@
 ---
-description: Compare meaningful alternatives and record decisions in Logiken before acting.
+description: Record every meaningful decision, with the alternatives considered, in the Logiken map before acting on it.
 applyTo: "**"
 ---
 
 # Record decisions in Logiken
 
-When the project's Logiken (decision-graph) MCP tools are available, use them
-throughout the work without waiting for a reminder. Respect read-only requests.
-If recording was requested but unavailable, show the comparison in chat and
-say what remains unsaved. Never edit the database or generated tree by hand.
+Logiken is the project's decision map, served by the `decision-graph` MCP
+server. When its tools (`upsert_task`, `upsert_decision`, `resolve_decision`
+and the rest) are available, use them throughout the work without waiting for
+a reminder. The map must show each choice that shaped the work, the
+alternatives that were weighed, and who chose.
 
-## Start with existing work
+If the tools are unavailable, show the same comparison in chat and say that it
+is unsaved. In a read-only request, read the map but write nothing. Never edit
+`.decisions/` files or the database by hand.
 
-Read the project tree and use `get_task` and `get_decision` to recover current
-state. Reuse stable IDs and honor existing selections. For new work, use
-`upsert_task` with an ID, title, goal, acceptance criteria, impact (minor or
-major), and parentTaskId when applicable. Before executing an open task, read
-`get_task`. Wait for a blocking parent. Call `start_task` with expectedRevision
-and the actual actor. When start review is required, wait for a human start or
-explicit authorization with their identity and comment. Begin once in progress.
+## What counts as a decision
 
-## Compare before committing to an approach
+Record a decision whenever at least two reasonable approaches exist and the
+choice changes behavior, an interface, stored data, a dependency, cost, risk
+or future maintenance. This includes choices you would otherwise make silently
+while implementing: a library, a data shape, an error-handling strategy, where
+code lives, what to leave out of scope. When unsure whether a choice is
+meaningful, record it as minor.
 
-Pause when reasonable alternatives would change behavior, interfaces, data,
-cost, risk, or future maintenance. Skip mechanical steps. If a requirement
-already fixes the answer, preserve it as a constraint. Never invent alternatives
-or imply that a past comparison took place.
+Skip mechanical steps with one sensible answer. If a requirement or an
+existing convention already fixes the answer, follow it as a constraint. Never
+invent alternatives to fill the form, and never record a comparison that did
+not take place.
+
+## Start from the existing map
+
+Read `.decisions/TREE.md`, then `get_task` and `get_decision` for the work at
+hand. Reuse existing IDs and honor recorded selections. Check
+`get_decision` for upstream contracts before building on a choice.
+
+Every decision belongs to a task. For new work, call `upsert_task` with a
+stable id, title, goal, acceptanceCriteria, impact (`minor` or `major`) and
+parentTaskId for a subtask.
+
+Before executing an open task, read `get_task`, then call `start_task` with
+its revision as expectedRevision and yourself as actor
+(`{ id, type: "agent" }`). If `blockedByTaskId` is set, wait for that parent.
+If `startReviewRequired` is true, ask the human to start the task on the map,
+then read `get_task` again. Begin once the task is in progress.
+
+## Record the alternatives before acting
 
 1. Frame one concrete question. Derive shared criteria from the user's goals
    and evidence in the project. Identify at least two viable, materially
-   different approaches. Consider keeping the current behavior when feasible.
-2. Save the comparison with `upsert_decision` **before implementing**. Supply
-   id, taskId, impact, question, criteria (id and description), and options
-   (stable id, approach, pros and cons arrays with at least one concrete item
-   each). Include the host sessionId when available. Preserve existing options
-   when updating arrays. Link prerequisites with dependsOnDecisionIds and
-   conditional choices with triggeredBy.
-3. Show the question, criteria, and each option's benefits and drawbacks in
-   chat. Recommend one, explain the decisive trade-off, and flag uncertainty.
-   For example, when choosing a cache, compare repeated read cost against
-   stale results and invalidation complexity. Give evidence a reviewer can check.
-4. Let the user select in chat or the map unless they explicitly delegated
-   this choice. Continue independent work while waiting. Re-read the decision
-   before writing so a map selection is respected.
+   different approaches, including keeping the current behavior when feasible.
+2. Call `upsert_decision` **before implementing**, with id, taskId, impact,
+   question, criteria (id and description) and options. Each option needs a
+   stable id, the approach, and pros and cons arrays with at least one
+   concrete point each. Pass the host's chat or session ID as sessionId when
+   one is available. Link prerequisites with dependsOnDecisionIds and
+   conditional follow-ups with triggeredBy (decisionId and optionId).
+3. Show the question, criteria and every option with its pros and cons in
+   chat. Recommend one, name the decisive trade-off and flag uncertainty.
+4. When another alternative comes up later, append it with
+   `add_decision_option`. A patch through `upsert_decision` replaces any array
+   it supplies, so send the full array.
 
-## Record the outcome and follow through
+## Record who chose
 
-Use `resolve_decision` with the decision id, selectedOptionId, actual actor,
-and a concise rationale tied to the criteria. Include any downstream contract.
-For an explicitly delegated choice, record the agent as selector and pass
-delegated true. Never infer delegation from a disabled review threshold.
+The user chooses unless they explicitly delegated the choice to you, either
+for this decision or for the work as a whole ("you decide", "pick what you
+think is best"). A review setting that is off is not delegation.
 
-If resolution stages a proposal, show its option, rationale, contract and
-revision. Wait for human approval in the map or explicit approval of that
-revision in chat. Only then, if still pending, use `approve_decision` with the
-actual human reviewer and proposal revision. Recheck after edits. Never change
-review settings without direction.
+- **The user chooses.** Wait for their selection in chat or on the map and
+  continue with work that does not depend on it. Read `get_decision` again
+  before proceeding, so a selection made on the map is respected. For a
+  selection stated in chat, call `resolve_decision` with the user as actor
+  (`type: "human"`).
+- **The choice is delegated.** Call `resolve_decision` with yourself as actor
+  and `delegated: true`.
 
-Verify the active selection with `get_decision` before dependent work. Revisit
-stale choices when prerequisites change. Use `complete_task` once acceptance
-criteria, subtasks and applicable decisions are satisfied. Report decision IDs,
-outcomes and anything still awaiting input.
+Every `resolve_decision` call carries the decision id, selectedOptionId, a
+concise rationale tied to the criteria, and an exportedContract when later
+work depends on the outcome.
+
+When review is required, `resolve_decision` stages a proposal instead of
+resolving. Show its option, rationale and contract, and ask the user to
+approve it on the map. Approvals, human task starts, human comments and review
+settings exist only on the map; you cannot perform them, and a changed
+proposal needs fresh approval. Do not build on a pending proposal.
+
+## Follow through
+
+Confirm the active selection with `get_decision` before dependent work. When a
+selection changes, revisit the decisions that depended on it. If the
+implementation departs from the recorded choice, record the new choice first.
+Remove a record created by mistake with `archive_task` or `archive_decision`,
+at the user's direction.
+
+Call `complete_task` once the acceptance criteria, subtasks and decisions are
+finished. In your final report, list the decision IDs, their outcomes and
+anything still waiting for the user.
