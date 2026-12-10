@@ -31,13 +31,23 @@ not take place.
 
 ## Start from the existing map
 
-Read `.decisions/TREE.md`, then `get_task` and `get_decision` for the work at
-hand. Reuse existing IDs and honor recorded selections. Check
-`get_decision` for upstream contracts before building on a choice.
+Call `get_context` first. It returns the focused work item, or every active
+one, with the contracts of upstream decisions it relies on. `.decisions/TREE.md`
+shows the same active working set. Finished work items are kept as history but
+left out of both: use `list_tasks` with `status: "done"` or a `query` to find
+earlier work, then `get_task` and `get_decision` to read it by ID. Reuse
+existing IDs and honor recorded selections. Check `get_decision` for upstream
+contracts before building on a choice.
+
+When you pick up a task, call `focus_task` with its id so `get_context` and
+new tasks stay scoped to that work item. Creating a root task or starting a
+task while nothing is focused focuses it automatically.
 
 Every decision belongs to a task. For new work, call `upsert_task` with a
 stable id, title, goal, acceptanceCriteria, impact (`minor` or `major`) and
-parentTaskId for a subtask.
+parentTaskId for a subtask. While a work item is focused, a new task without
+parentTaskId becomes a subtask of it; pass `parentTaskId: null` to create a
+separate root task.
 
 Before executing an open task, read `get_task`, then call `start_task` with
 its revision as expectedRevision and yourself as actor
@@ -95,5 +105,6 @@ Remove a record created by mistake with `archive_task` or `archive_decision`,
 at the user's direction.
 
 Call `complete_task` once the acceptance criteria, subtasks and decisions are
-finished. In your final report, list the decision IDs, their outcomes and
+finished. Completing a root task moves its work item out of the working set
+and clears the focus; it stays readable by ID and through `list_tasks`. In your final report, list the decision IDs, their outcomes and
 anything still waiting for the user.
