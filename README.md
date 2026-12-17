@@ -46,8 +46,9 @@ connected. No slash command is needed. Agents record every meaningful choice,
 including ones they would otherwise make silently, with the alternatives they
 considered and each one's pros and cons, before acting on it. They also record
 who chose and why. You retain the choice unless you explicitly delegate it.
-Approvals, held task starts and review settings stay with you on the Logiken
-map; an agent can only propose.
+Approvals and review settings stay with you on the Logiken map; an agent can
+only propose. Agents create a task only with its first decision and start
+their own tasks.
 
 Install the package in the consuming project. Copilot reads the installed
 instruction directly. For Codex, compile it into `AGENTS.md` after installation

@@ -43,7 +43,10 @@ When you pick up a task, call `focus_task` with its id so `get_context` and
 new tasks stay scoped to that work item. Creating a root task or starting a
 task while nothing is focused focuses it automatically.
 
-Every decision belongs to a task. For new work, call `upsert_task` with a
+Every decision belongs to a task, and a task exists only for its decisions.
+Create a task when you are about to record its first decision, not before:
+work that involves no choice needs no task, and the map hides tasks without
+decisions. For new work, call `upsert_task` with a
 stable id, title, goal, acceptanceCriteria, impact (`minor` or `major`) and
 parentTaskId for a subtask. While a work item is focused, a new task without
 parentTaskId becomes a subtask of it; pass `parentTaskId: null` to create a
@@ -51,9 +54,9 @@ separate root task.
 
 Before executing an open task, read `get_task`, then call `start_task` with
 its revision as expectedRevision and yourself as actor
-(`{ id, type: "agent" }`). If `blockedByTaskId` is set, wait for that parent.
-If `startReviewRequired` is true, ask the human to start the task on the map,
-then read `get_task` again. Begin once the task is in progress.
+(`{ id, type: "agent" }`). You start your own tasks; never ask the human to
+start one on the map. The map is for following and joining your decisions,
+not for launching work.
 
 ## Record the alternatives before acting
 
@@ -92,7 +95,7 @@ work depends on the outcome.
 
 When review is required, `resolve_decision` stages a proposal instead of
 resolving. Show its option, rationale and contract, and ask the user to
-approve it on the map. Approvals, human task starts, human comments and review
+approve it on the map. Approvals, human comments and review
 settings exist only on the map; you cannot perform them, and a changed
 proposal needs fresh approval. Do not build on a pending proposal.
 
